@@ -819,6 +819,34 @@ input[type='radio'] + label:before {
   height: auto;
 }
 
+/* Photos that open their full-resolution file */
+.image.main > a {
+  display: block;
+  border-bottom: 0;
+}
+
+.photos .photo {
+  margin: 0 0 2rem 0;
+}
+
+.photos .photo .image.fit {
+  margin: 0 0 0.5rem 0;
+}
+
+.photos .photo figcaption {
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.photos .photo figcaption a {
+  display: inline-block;
+  padding: 0.4rem 0;
+}
+
+.photo-note {
+  margin-bottom: 1.5rem;
+}
+
 @media screen and (max-width: 736px) {
   .image.main {
     margin: 2rem 0;
@@ -1824,11 +1852,6 @@ body.is-preload #footer {
 /* Instagram */
 .fa-instagram:hover {
   color: #c13584;
-}
-
-/* X */
-.fa-x-twitter:hover {
-  color: #080808;
 }
 
 /* Spotlight */
