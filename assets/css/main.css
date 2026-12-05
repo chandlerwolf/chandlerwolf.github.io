@@ -312,8 +312,12 @@ a {
   color: inherit;
 }
 
-a:hover {
-  border-bottom-color: transparent;
+/* Hover styles apply only where there is a real pointer. On phones and
+   tablets a tapped item would otherwise stay highlighted afterwards. */
+@media (hover: hover) {
+  a:hover {
+    border-bottom-color: transparent;
+  }
 }
 
 strong,
@@ -1273,12 +1277,14 @@ button,
   white-space: nowrap;
 }
 
-input[type='submit']:hover,
-input[type='reset']:hover,
-input[type='button']:hover,
-button:hover,
-.button:hover {
-  background-color: rgba(255, 255, 255, 0.075);
+@media (hover: hover) {
+  input[type='submit']:hover,
+  input[type='reset']:hover,
+  input[type='button']:hover,
+  button:hover,
+  .button:hover {
+    background-color: rgba(255, 255, 255, 0.075);
+  }
 }
 
 input[type='submit']:active,
@@ -1323,6 +1329,24 @@ button.primary,
   background-color: #ffffff;
   color: #1b1f22 !important;
   font-weight: 600;
+}
+
+@media (hover: hover) {
+  input[type='submit'].primary:hover,
+  input[type='reset'].primary:hover,
+  input[type='button'].primary:hover,
+  button.primary:hover,
+  .button.primary:hover {
+    background-color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+input[type='submit'].primary:active,
+input[type='reset'].primary:active,
+input[type='button'].primary:active,
+button.primary:active,
+.button.primary:active {
+  background-color: rgba(255, 255, 255, 0.7);
 }
 
 input[type='submit'].disabled,
@@ -1600,16 +1624,18 @@ body.is-preload #bg:before {
   line-height: 2;
 }
 
+/* Every menu cell is as wide as the widest one, so the centre line drawn
+   by .use-middle falls exactly on the edge between two cells. */
 #header nav ul {
-  display: -moz-flex;
-  display: -webkit-flex;
-  display: -ms-flex;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   margin-bottom: 0;
   list-style: none;
   padding-left: 0;
   border: solid 1px #ffffff;
   border-radius: 4px;
+  overflow: hidden;
 }
 
 #header nav ul li {
@@ -1633,8 +1659,10 @@ body.is-preload #bg:before {
   border-bottom: 0;
 }
 
-#header nav ul li a:hover {
-  background-color: rgba(255, 255, 255, 0.075);
+@media (hover: hover) {
+  #header nav ul li a:hover {
+    background-color: rgba(255, 255, 255, 0.075);
+  }
 }
 
 #header nav ul li a:active {
@@ -1654,6 +1682,43 @@ body.is-preload #bg:before {
 
 #header nav.use-middle ul li.is-middle {
   border-left: 0;
+}
+
+/* Too narrow for one row: the home page's six items go in two rows of
+   three, and the 404 page's four in two rows of two. Phones (480px and
+   less) get one column, further down. */
+@media screen and (min-width: 481px) and (max-width: 980px) {
+  #header nav ul:has(> li:nth-child(6)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #header nav ul:has(> li:nth-child(6)) > li:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  #header nav ul:has(> li:nth-child(6)) > li:nth-child(n + 4) {
+    border-top: solid 1px #ffffff;
+  }
+
+  #header nav.use-middle:has(> ul > li:nth-child(6)):after {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 481px) and (max-width: 736px) {
+  #header nav ul:has(> li:nth-child(4)):not(:has(> li:nth-child(6))) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #header nav ul:has(> li:nth-child(4)):not(:has(> li:nth-child(6))) > li:nth-child(2n + 1) {
+    border-left: 0;
+  }
+
+  #header nav ul:has(> li:nth-child(4)):not(:has(> li:nth-child(6))) > li:nth-child(n + 3) {
+    border-top: solid 1px #ffffff;
+  }
 }
 
 body.is-article-visible #header {
@@ -1731,10 +1796,7 @@ body.is-preload #header .content .inner {
   }
 
   #header nav ul {
-    -moz-flex-direction: column;
-    -webkit-flex-direction: column;
-    -ms-flex-direction: column;
-    flex-direction: column;
+    grid-auto-flow: row;
     min-width: 10rem;
     max-width: 100%;
   }
@@ -1851,8 +1913,10 @@ body.is-preload #header .content .inner {
   background-repeat: no-repeat;
 }
 
-#main article .close:hover:before {
-  background-color: rgba(255, 255, 255, 0.075);
+@media (hover: hover) {
+  #main article .close:hover:before {
+    background-color: rgba(255, 255, 255, 0.075);
+  }
 }
 
 #main article .close:active:before {
@@ -1930,8 +1994,10 @@ body.is-preload #footer {
   transition: all 0.2s ease-in-out;
 }
 
-.grow:hover {
-  transform: scale(1.4);
+@media (hover: hover) {
+  .grow:hover {
+    transform: scale(1.4);
+  }
 }
 
 /* Footer icons (inline SVGs from Font Awesome Free, CC BY 4.0) */
@@ -1942,22 +2008,24 @@ body.is-preload #footer {
   vertical-align: -0.125em;
 }
 
-.social-cv:hover {
-  color: #da0403;
-}
+@media (hover: hover) {
+  .social-cv:hover {
+    color: #da0403;
+  }
 
-.social-instagram:hover {
-  color: #c13584;
-}
+  .social-instagram:hover {
+    color: #c13584;
+  }
 
-.social-spotlight:hover {
-  color: #2641e6;
-}
+  .social-spotlight:hover {
+    color: #2641e6;
+  }
 
-.social-imdb:hover {
-  color: #f3ce13;
-}
+  .social-imdb:hover {
+    color: #f3ce13;
+  }
 
-.social-backstage:hover {
-  color: #fc6364;
+  .social-backstage:hover {
+    color: #fc6364;
+  }
 }
