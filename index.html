@@ -58,9 +58,13 @@
     <link rel="preload" href="assets/fonts/source-sans-pro-300-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/source-sans-pro-600-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/main.css" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <noscript
@@ -305,11 +309,15 @@
         <article id="video">
           <h2 class="major">Video</h2>
 
-          <blockquote
-            class="instagram-media"
-            data-instgrm-permalink="https://www.instagram.com/reel/DCbbBT9OW2K/"
-            style="width: 640px; max-width: 100%"
-          ></blockquote>
+          <!-- Each embed sits on a "Loading" box that already has the
+               player's final size, so nothing jumps when it arrives. -->
+          <div class="embed embed-instagram">
+            <div class="embed-loading" aria-hidden="true">Loading</div>
+            <blockquote
+              class="instagram-media"
+              data-instgrm-permalink="https://www.instagram.com/reel/DCbbBT9OW2K/"
+            ></blockquote>
+          </div>
 
           <p>
             <a target="_blank" href="https://www.instagram.com/reel/DCbbBT9OW2K/"
@@ -319,15 +327,17 @@
 
           <br />
 
-          <iframe
-            title="Glaucus, Catalyst Festival 2021"
-            src="https://player.vimeo.com/video/671432602?dnt=1"
-            width="640"
-            height="360"
-            style="max-width: 100%; border: 0"
-            loading="lazy"
-            allow="autoplay; fullscreen; picture-in-picture"
-          ></iframe>
+          <div class="embed embed-vimeo">
+            <div class="embed-loading" aria-hidden="true">Loading</div>
+            <iframe
+              title="Glaucus, Catalyst Festival 2021"
+              src="https://player.vimeo.com/video/671432602?dnt=1"
+              width="640"
+              height="360"
+              loading="lazy"
+              allow="autoplay; fullscreen; picture-in-picture"
+            ></iframe>
+          </div>
 
           <p>
             <a target="_blank" href="https://vimeo.com/671432602?dnt=1"
@@ -450,19 +460,59 @@
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
 
-      // Load Instagram's player only when someone opens the Video section
+      // Load Instagram's player only when someone opens the Video section,
+      // but start downloading it as soon as they point at or tap the link.
       (function () {
+        var EMBED = "https://www.instagram.com/embed.js";
         var loaded = false;
+        var warmed = false;
         function loadInstagram() {
           if (loaded || location.hash !== "#video") return;
           loaded = true;
           var script = document.createElement("script");
           script.async = true;
-          script.src = "https://www.instagram.com/embed.js";
+          script.src = EMBED;
           document.body.appendChild(script);
+        }
+        function warmUp() {
+          if (warmed) return;
+          warmed = true;
+          [["preconnect", "https://www.instagram.com"], ["preload", EMBED]].forEach(function (l) {
+            var link = document.createElement("link");
+            link.rel = l[0];
+            link.href = l[1];
+            if (l[0] === "preload") link.as = "script";
+            document.head.appendChild(link);
+          });
         }
         window.addEventListener("hashchange", loadInstagram);
         loadInstagram();
+        var videoLink = document.querySelector('#header nav a[href="#video"]');
+        if (videoLink) {
+          ["pointerenter", "touchstart", "focus"].forEach(function (type) {
+            videoLink.addEventListener(type, warmUp, { once: true, passive: true });
+          });
+        }
+
+        // Hide the "Loading" box behind the Vimeo player once it has loaded
+        document.addEventListener("load", function (e) {
+          var box = e.target.tagName === "IFRAME" && e.target.closest(".embed-vimeo");
+          if (box) box.classList.add("is-loaded");
+        }, true);
+
+        // If the reel ever settles taller than the space kept for it, make room
+        var reel = document.querySelector(".embed-instagram");
+        var settle;
+        window.addEventListener("message", function (e) {
+          if (!reel || e.origin !== "https://www.instagram.com") return;
+          clearTimeout(settle);
+          settle = setTimeout(function () {
+            var player = reel.querySelector("iframe.instagram-media-rendered");
+            if (player && player.offsetHeight > reel.offsetHeight) {
+              reel.style.minHeight = player.offsetHeight + "px";
+            }
+          }, 1000);
+        });
       })();
     </script>
   </body>

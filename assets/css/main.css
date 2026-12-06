@@ -956,6 +956,104 @@ input[type='radio'] + label:before {
   color: rgba(255, 255, 255, 0.7);
 }
 
+/* Video embeds. Each player sits on a "Loading" box that already has
+   the player's final size, so the page doesn't jump when Instagram or
+   Vimeo arrives. */
+.embed {
+  position: relative;
+  display: grid;
+  width: 640px;
+  max-width: 100%;
+  margin: 0 0 1rem 0;
+  overflow: hidden;
+}
+
+.embed > *,
+.embed::before {
+  grid-area: 1 / 1;
+}
+
+/* Instagram's reel player: about 207px of header and buttons plus a 16:9
+   video. If it ever settles taller, the script in index.html makes room. */
+.embed-instagram::before {
+  content: '';
+  padding-top: calc(56.25% + 207px);
+}
+
+.embed-vimeo {
+  aspect-ratio: 16 / 9;
+}
+
+.embed-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid 1px rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.7rem;
+  letter-spacing: 0.2rem;
+  text-transform: uppercase;
+  animation: embed-pulse 1.6s ease-in-out infinite;
+}
+
+.embed:has(.instagram-media-rendered) .embed-loading,
+.embed-vimeo.is-loaded .embed-loading {
+  visibility: hidden;
+  animation: none;
+}
+
+@keyframes embed-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .embed-loading {
+    animation: none;
+  }
+}
+
+/* The empty quote Instagram's script reads, and keeps after it has
+   added its player */
+.embed blockquote {
+  position: absolute;
+  visibility: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The reel floats over the box, so Instagram's in-between sizes while it
+   loads never move the page. It also shrinks to fit narrow phones
+   (Instagram asks for at least 326px). */
+.embed iframe.instagram-media {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.embed iframe.instagram-media:not(.instagram-media-rendered) {
+  visibility: hidden;
+}
+
+.embed-vimeo iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 @media screen and (max-width: 736px) {
   .image.main {
     margin: 2rem 0;

@@ -27,3 +27,8 @@ body.is-preload #header .content .inner {
   opacity: 1;
   margin: 4rem 0 0 0;
 }
+
+/* Without JavaScript Instagram's player never loads; the link below it still works */
+.embed-instagram {
+  display: none;
+}
