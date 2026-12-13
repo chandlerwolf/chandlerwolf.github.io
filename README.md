@@ -1,6 +1,6 @@
-#ChandlerWolf.github.io
+# chandlerwolf.github.io
 
-Chandler Wolf
+Chandler Wolf's website, live at https://chandlerwolf.co.uk/.
 
 1. Right click index.html
 2. Select Open with Live Server
